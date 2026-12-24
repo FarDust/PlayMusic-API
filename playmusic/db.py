@@ -93,25 +93,17 @@ class Database:
         Metodo para filtrar mensajes. Recibe una lista con frases obligatorias,
         una lista con palabras que quizas podrian estar y una lista con palabras
         que no pueden estar en los mensajes.
-        Despues se escribe una consulta como un string y despues se ejecuta
-        con eval() y se retorna la lista de mensajes.
+        Los valores se entregan a MongoDB como datos y se retorna la lista de
+        mensajes.
         """
         try:
-            # Base de la query se se ejecutara
-            query_aux = "self.db.messages.find({\"$text\": {\"$search\": \""
-            # Concatenar palabras que quizas pueden ir
-            for x in quizas:
-                query_aux += "{} ".format(x)
-            # Concatenar frases obligatorias que deben estar en el mensaje
-            for x in obligatorios:
-                query_aux += "\\\"{}\\\" ".format(x)
-            # Concatenar palabras que no pueden estar en el mensaje
-            for x in no_pueden:
-                query_aux += "-{} ".format(x)
-            query_aux = query_aux.strip(" ")
-            query_aux += "\"}})"
-            # Ejecutar la query
-            mensajes = eval(query_aux)
+            # Palabras que quizas estan, frases obligatorias y palabras excluidas
+            busqueda = " ".join(
+                [str(x) for x in quizas]
+                + ['"{}"'.format(x) for x in obligatorios]
+                + ["-{}".format(x) for x in no_pueden]
+            )
+            mensajes = self.db.messages.find({"$text": {"$search": busqueda}})
             mensajes = json.loads(json_util.dumps(mensajes))
 
             print('[DEBUG DB] Mensajes encontrados: ', mensajes)

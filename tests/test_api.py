@@ -83,3 +83,10 @@ def test_text_search_filters_messages(api):
     assert all("Te cuento que" in m["message"] for m in phrase)
     assert all("salu3" not in m["message"] for m in without)
     assert len(without) < len(every)
+
+
+def test_search_text_is_data_and_not_code(api, tmp_path):
+    marker = tmp_path / "executed"
+    text = f'x"}}}}) and open({str(marker)!r}, "w") and ({{"a": {{"b": "'
+    assert "mensajes" in search(api, maybe=[text])
+    assert not marker.exists()
