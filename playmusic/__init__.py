@@ -1,5 +1,4 @@
 from flask import Flask, Response
-from flask_pymongo import PyMongo
 import json
 # Importar modulo de la base de datos
 
